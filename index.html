@@ -32,28 +32,30 @@ a { color: inherit; text-decoration: none; }
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(13, 14, 17, 0.86);
+  background: rgba(13, 14, 17, 0.88);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
 .topbar-inner {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 14px 20px;
+  padding: 13px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 .brand {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 .brand-title {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 .brand-sub {
   font-size: 12px;
@@ -62,21 +64,23 @@ a { color: inherit; text-decoration: none; }
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-shrink: 0;
 }
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 14px;
+  height: 35px;
+  padding: 0 13px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  white-space: nowrap;
   transition: transform 0.15s ease, background 0.15s ease;
 }
 .btn:hover { background: var(--surface-2); }
@@ -91,40 +95,28 @@ a { color: inherit; text-decoration: none; }
 .hero {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 40px 20px 26px;
+  padding: 36px 18px 24px;
   background: radial-gradient(ellipse 60% 50% at 50% 0%, var(--glow), transparent 70%);
-}
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 14px;
 }
 .hero h1 {
   margin: 0 0 10px;
-  font-size: clamp(26px, 4vw, 38px);
+  font-size: clamp(25px, 4vw, 38px);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.2;
+  line-height: 1.22;
 }
 .hero p {
   margin: 0;
   max-width: 620px;
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 14.5px;
+  line-height: 1.62;
   color: var(--muted);
 }
 
 .controls {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 20px 22px;
+  padding: 0 18px 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -139,7 +131,7 @@ a { color: inherit; text-decoration: none; }
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  padding: 10px 18px;
+  padding: 10px 17px;
   border-radius: 12px;
   font-family: inherit;
   font-size: 14px;
@@ -172,13 +164,13 @@ a { color: inherit; text-decoration: none; }
 .chip.active {
   background: var(--surface-2);
   color: var(--text);
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .gallery-wrap {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 20px 64px;
+  padding: 0 18px 64px;
 }
 .grid {
   display: grid;
@@ -218,6 +210,7 @@ a { color: inherit; text-decoration: none; }
   position: relative;
   overflow: hidden;
 }
+.thumb.has-img { padding: 0; }
 .thumb img {
   width: 100%;
   height: 100%;
@@ -271,29 +264,46 @@ a { color: inherit; text-decoration: none; }
 
 .footer {
   border-top: 1px solid var(--border);
-  padding: 28px 20px 44px;
+  padding: 28px 18px 44px;
   text-align: center;
   color: var(--muted);
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.8;
+}
+.footer-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text);
 }
 .footer a { text-decoration: underline; }
+.admin-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: rgba(155, 161, 174, 0.55);
+  text-decoration: none !important;
+}
 
 .modal {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(0, 0, 0, 0.88);
+  background: rgba(0, 0, 0, 0.9);
   backdrop-filter: blur(8px);
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 18px;
 }
 .modal.open { display: flex; }
 .modal-box {
   width: 100%;
-  max-width: 760px;
+  max-width: 820px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -302,29 +312,30 @@ a { color: inherit; text-decoration: none; }
   flex-direction: column;
 }
 .modal-media {
-  aspect-ratio: 16 / 10;
+  max-height: 70vh;
+  min-height: 240px;
   background: #0B0C0E;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 16px;
   text-align: center;
 }
 .modal-media img {
-  width: 100%;
-  height: 100%;
+  max-width: 100%;
+  max-height: 65vh;
   object-fit: contain;
 }
 .modal-info {
-  padding: 18px 20px;
+  padding: 16px 20px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
   flex-wrap: wrap;
 }
-.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
 .modal-sub { font-size: 13px; color: var(--muted); line-height: 1.5; }
 </style>
 </head>
@@ -337,20 +348,19 @@ a { color: inherit; text-decoration: none; }
     </div>
     <div class="top-actions">
       <a class="btn" href="https://www.instagram.com/studio.eui/" target="_blank" rel="noopener">인스타그램</a>
-      <a class="btn btn-primary" href="https://litt.ly/studioeui" target="_blank" rel="noopener">견적 · 예약 문의</a>
+      <a class="btn btn-primary" href="https://litt.ly/studioeui" target="_blank" rel="noopener">견적 · 예약</a>
     </div>
   </div>
 </header>
 
 <section class="hero">
-  <div class="hero-badge">카드결제 · 세금계산서 발행 가능 · 일반과세자 767-26-02251</div>
   <h1>무대의 온도와 순간의 기록</h1>
   <p>단독 콘서트, 페스티벌, 라이브 클럽 및 문화예술 현장을 기록하는 스튜디오 으이입니다. 공연장별·뮤지션별·클라이언트별 아카이브를 확인해 보세요.</p>
 </section>
 
 <section class="controls">
   <div class="main-tabs" id="mainTabs">
-    <button class="tab-btn active" data-cat="venue">공연장별</button>
+    <button class="tab-btn active" data-cat="venueGroup">공연장별</button>
     <button class="tab-btn" data-cat="musician">뮤지션별</button>
     <button class="tab-btn" data-cat="client">클라이언트별</button>
   </div>
@@ -362,8 +372,10 @@ a { color: inherit; text-decoration: none; }
 </main>
 
 <footer class="footer">
-  <div><strong>스튜디오 으이 (STUDIO EUI)</strong> · 대표 조현우 · 사업자등록번호 767-26-02251</div>
+  <div class="footer-badge">카드결제 · 세금계산서 발행 가능 · 일반과세자 767-26-02251</div>
+  <div><strong>스튜디오 으이 (STUDIO EUI)</strong> · 대표 조현우</div>
   <div>공연 · 페스티벌 촬영 문의: <a href="https://litt.ly/studioeui" target="_blank" rel="noopener">litt.ly/studioeui</a> · Instagram <a href="https://www.instagram.com/studio.eui/" target="_blank" rel="noopener">@studio.eui</a></div>
+  <a class="admin-link" href="admin.html">사진 관리</a>
 </footer>
 
 <div class="modal" id="lightbox">
@@ -380,75 +392,17 @@ a { color: inherit; text-decoration: none; }
 </div>
 
 <script>
-const ITEMS = [
-  {
-    id: 1,
-    title: "노이즈가든 1집 발매 30주년 기념 단독공연",
-    date: "2025",
-    venue: "29STAGE",
-    musician: "노이즈가든",
-    client: "단독공연·기획사",
-    note: "샘플 슬롯 — 실제 공연 사진 업로드 예정",
-    img: ""
-  },
-  {
-    id: 2,
-    title: "스네이크 라이브 콘서트",
-    date: "2025.02",
-    venue: "롤링홀",
-    musician: "스네이크",
-    client: "단독공연·기획사",
-    note: "샘플 슬롯 — 실제 공연 사진 업로드 예정",
-    img: ""
-  },
-  {
-    id: 3,
-    title: "말하기로서의 움직임 · 현대무용 공연 기록",
-    date: "2025",
-    venue: "예술극장·소극장",
-    musician: "공연예술·무용",
-    client: "문화재단·공공기관",
-    note: "샘플 슬롯 — 실제 공연 사진 업로드 예정",
-    img: ""
-  },
-  {
-    id: 4,
-    title: "야외 페스티벌 메인 스테이지 스케치",
-    date: "2025",
-    venue: "야외 페스티벌",
-    musician: "페스티벌 라인업",
-    client: "페스티벌·주최사",
-    note: "샘플 슬롯 — 실제 공연 사진 업로드 예정",
-    img: ""
-  },
-  {
-    id: 5,
-    title: "인디 밴드 쇼케이스 & 앙코르 라이브",
-    date: "2025",
-    venue: "KT&G 상상마당",
-    musician: "인디 밴드",
-    client: "레이블·기획사",
-    note: "샘플 슬롯 — 실제 공연 사진 업로드 예정",
-    img: ""
-  },
-  {
-    id: 6,
-    title: "공공기관 · 문화재단 주최 기획공연 아카이브",
-    date: "2025",
-    venue: "예스24 라이브홀",
-    musician: "아티스트 협업",
-    client: "문화재단·공공기관",
-    note: "샘플 슬롯 — 실제 공연 사진 업로드 예정",
-    img: ""
-  }
-];
-
-let currentCat = "venue";
+const VENUE_ORDER = ["전체", "무신사 개러지", "KT&G 상상마당", "페스티벌·야외", "기타 라이브홀"];
+let ITEMS = [];
+let currentCat = "venueGroup";
 let currentSub = "전체";
 
 function getSubOptions(cat) {
+  if (cat === "venueGroup") return VENUE_ORDER;
   const set = new Set(["전체"]);
-  ITEMS.forEach(item => set.add(item[cat]));
+  ITEMS.forEach(item => {
+    if (item[cat]) set.add(item[cat]);
+  });
   return Array.from(set);
 }
 
@@ -470,7 +424,7 @@ function renderGallery() {
 
   document.getElementById("galleryGrid").innerHTML = filtered.map(item => `
     <article class="card" data-id="${item.id}">
-      <div class="thumb">
+      <div class="thumb ${item.img ? "has-img" : ""}">
         ${item.img
           ? `<img src="${item.img}" alt="${item.title}" loading="lazy">`
           : `<div class="placeholder-tag">사진 추가 예정</div><div class="placeholder-title">${item.title}</div>`
@@ -478,13 +432,13 @@ function renderGallery() {
       </div>
       <div class="card-body">
         <div class="card-meta">
-          <span>${item.venue}</span>
-          <span>${item.date}</span>
+          <span>${item.venue || item.venueGroup || ""}</span>
+          <span>${item.date || ""}</span>
         </div>
         <div class="card-title">${item.title}</div>
         <div class="card-tags">
-          <span class="tag">#${item.musician}</span>
-          <span class="tag">#${item.client}</span>
+          ${item.musician ? `<span class="tag">#${item.musician}</span>` : ""}
+          ${item.client ? `<span class="tag">#${item.client}</span>` : ""}
         </div>
       </div>
     </article>
@@ -511,14 +465,14 @@ document.getElementById("subFilters").addEventListener("click", e => {
 document.getElementById("galleryGrid").addEventListener("click", e => {
   const card = e.target.closest("[data-id]");
   if (!card) return;
-  const item = ITEMS.find(x => x.id === Number(card.dataset.id));
+  const item = ITEMS.find(x => String(x.id) === String(card.dataset.id));
   if (!item) return;
   document.getElementById("modalMedia").innerHTML = item.img
     ? `<img src="${item.img}" alt="${item.title}">`
     : `<div class="placeholder-tag">사진 추가 예정</div><div class="placeholder-title">${item.title}</div>`;
   document.getElementById("modalTitle").textContent = item.title;
   document.getElementById("modalSub").textContent =
-    `공연장: ${item.venue} · 뮤지션: ${item.musician} · 클라이언트: ${item.client} (${item.date})`;
+    `공연장: ${item.venue || item.venueGroup} · 뮤지션: ${item.musician} · 클라이언트: ${item.client} (${item.date})`;
   document.getElementById("lightbox").classList.add("open");
 });
 
@@ -529,8 +483,17 @@ document.getElementById("lightbox").addEventListener("click", e => {
   if (e.target.id === "lightbox") e.target.classList.remove("open");
 });
 
-renderFilters();
-renderGallery();
+fetch("data.json?t=" + Date.now())
+  .then(r => r.json())
+  .then(data => {
+    ITEMS = Array.isArray(data) ? data : [];
+    renderFilters();
+    renderGallery();
+  })
+  .catch(() => {
+    renderFilters();
+    renderGallery();
+  });
 </script>
 </body>
 </html>
