@@ -417,10 +417,38 @@ function renderFilters() {
   `).join("");
 }
 
+function interleaveBalanced(list) {
+  const withImg = list.filter(x => x.img);
+  const noImg = list.filter(x => !x.img);
+  if (withImg.length <= 2) return [...withImg, ...noImg];
+  const buckets = new Map();
+  withImg.forEach(item => {
+    const key = `${item.venueGroup || ""}|${item.musician || ""}`;
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(item);
+  });
+  const ordered = [];
+  const queues = Array.from(buckets.values());
+  let added = true;
+  while (added) {
+    added = false;
+    for (const q of queues) {
+      if (q.length) {
+        ordered.push(q.shift());
+        added = true;
+      }
+    }
+  }
+  return [...ordered, ...noImg];
+}
+
 function renderGallery() {
-  const filtered = currentSub === "전체"
-    ? ITEMS
+  const base = currentSub === "전체"
+    ? interleaveBalanced(ITEMS)
     : ITEMS.filter(x => x[currentCat] === currentSub);
+  const filtered = currentSub === "전체"
+    ? base
+    : [...base.filter(x => x.img), ...base.filter(x => !x.img)];
 
   document.getElementById("galleryGrid").innerHTML = filtered.map(item => `
     <article class="card" data-id="${item.id}">

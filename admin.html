@@ -14,7 +14,6 @@
   --muted: #9BA1AE;
   --key: #FFFFFF;
   --on-key: #0D0E11;
-  --danger: #EF4444;
   --ok: #22C55E;
 }
 * { box-sizing: border-box; }
@@ -112,13 +111,17 @@ input:focus, select:focus { border-color: rgba(255,255,255,0.45); }
   cursor: pointer;
   flex-shrink: 0;
 }
-.preview-img {
-  max-width: 100%;
-  max-height: 220px;
-  object-fit: contain;
-  border-radius: 10px;
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+.preview-grid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
   background: #0B0C0E;
-  display: none;
 }
 .status { font-size: 13px; line-height: 1.5; min-height: 20px; }
 .status.ok { color: var(--ok); }
@@ -146,7 +149,7 @@ input:focus, select:focus { border-color: rgba(255,255,255,0.45); }
 
   <section class="card">
     <h2>1. GitHub 토큰 설정 (최초 1회)</h2>
-    <p class="hint">현우 님만 사진을 올릴 수 있도록 GitHub 토큰을 이 기기 브라우저에만 저장해요. (<code>github.com/settings/personal-access-tokens/new</code> → Repository: <code>studioeui.github.io</code>, Contents: Read & Write)</p>
+    <p class="hint">이 기기 브라우저에만 안전하게 저장됩니다.</p>
     <div style="display:flex;gap:8px;">
       <input id="tokenInput" type="password" placeholder="github_pat_... 토큰 붙여넣기">
       <button class="btn-sub" id="saveTokenBtn">저장</button>
@@ -155,12 +158,12 @@ input:focus, select:focus { border-color: rgba(255,255,255,0.45); }
   </section>
 
   <section class="card">
-    <h2>2. 새 공연 사진 올리기</h2>
+    <h2>2. 새 공연 사진 한 번에 올리기 (여러 장 가능)</h2>
     <div class="field">
-      <label for="fFile">사진 선택 (자동으로 웹용 고화질 JPEG 최적화)</label>
-      <input id="fFile" type="file" accept="image/*" style="padding-top:9px;">
+      <label for="fFile">사진 여러 장 선택 (자동 고화질 최적화)</label>
+      <input id="fFile" type="file" accept="image/*" multiple style="padding-top:9px;">
     </div>
-    <img id="previewImg" class="preview-img" alt="미리보기">
+    <div class="preview-grid" id="previewGrid"></div>
 
     <div class="field">
       <label for="fTitle">공연 / 작업 제목</label>
@@ -218,11 +221,10 @@ const uploadStatus = document.getElementById("uploadStatus");
 const fVenueGroup = document.getElementById("fVenueGroup");
 const fVenue = document.getElementById("fVenue");
 const fFile = document.getElementById("fFile");
-const previewImg = document.getElementById("previewImg");
+const previewGrid = document.getElementById("previewGrid");
 
 let currentItems = [];
-let currentDataSha = null;
-let resizedDataUrl = null;
+let resizedImages = [];
 
 const savedToken = localStorage.getItem("studioeui_gh_token") || "";
 if (savedToken) {
@@ -247,29 +249,47 @@ fVenueGroup.addEventListener("change", () => {
   }
 });
 
-fFile.addEventListener("change", () => {
-  const file = fFile.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      const maxDim = 1600;
-      let w = img.width, h = img.height;
-      if (w > maxDim || h > maxDim) {
-        if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
-        else { w = Math.round(w * maxDim / h); h = maxDim; }
-      }
-      const canvas = document.createElement("canvas");
-      canvas.width = w; canvas.height = h;
-      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-      resizedDataUrl = canvas.toDataURL("image/jpeg", 0.88);
-      previewImg.src = resizedDataUrl;
-      previewImg.style.display = "block";
+function resizeFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1600;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.88));
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
     };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+fFile.addEventListener("change", async () => {
+  const files = Array.from(fFile.files || []);
+  resizedImages = [];
+  previewGrid.innerHTML = "";
+  if (!files.length) return;
+  uploadStatus.textContent = `${files.length}장 최적화 중...`;
+  uploadStatus.className = "status";
+  for (const file of files) {
+    const dataUrl = await resizeFile(file);
+    resizedImages.push(dataUrl);
+    const imgEl = document.createElement("img");
+    imgEl.src = dataUrl;
+    previewGrid.appendChild(imgEl);
+  }
+  uploadStatus.textContent = `${resizedImages.length}장 준비 완료!`;
+  uploadStatus.className = "status ok";
 });
 
 function utf8ToBase64(str) {
@@ -306,7 +326,6 @@ async function loadItems() {
   try {
     const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/data.json?t=${Date.now()}`);
     const json = await res.json();
-    currentDataSha = json.sha;
     currentItems = JSON.parse(base64ToUtf8(json.content));
   } catch {
     const res = await fetch("data.json?t=" + Date.now());
@@ -343,44 +362,49 @@ document.getElementById("uploadBtn").addEventListener("click", async () => {
   const client = document.getElementById("fClient").value.trim();
   const date = document.getElementById("fDate").value.trim() || "2025";
 
-  if (!resizedDataUrl || !title || !musician || !client) {
+  if (!resizedImages.length || !title || !musician || !client) {
     uploadStatus.textContent = "사진, 제목, 뮤지션, 클라이언트를 모두 입력해 주세요.";
     uploadStatus.className = "status err";
     return;
   }
 
   btn.disabled = true;
-  uploadStatus.textContent = "사진 업로드 중...";
-  uploadStatus.className = "status";
 
   try {
-    const fileName = `photos/${Date.now()}.jpg`;
-    const base64Img = resizedDataUrl.split(",")[1];
-    await ghFetch(fileName, {
-      method: "PUT",
-      body: JSON.stringify({
-        message: `Add photo: ${title}`,
-        content: base64Img
-      })
-    });
+    const baseTs = Date.now();
+    const newEntries = [];
+    for (let i = 0; i < resizedImages.length; i++) {
+      uploadStatus.textContent = `사진 올리는 중... (${i + 1} / ${resizedImages.length})`;
+      uploadStatus.className = "status";
+      const fileName = `photos/${baseTs}-${i + 1}.jpg`;
+      const base64Img = resizedImages[i].split(",")[1];
+      await ghFetch(fileName, {
+        method: "PUT",
+        body: JSON.stringify({
+          message: `Add photo ${i + 1}/${resizedImages.length}: ${title}`,
+          content: base64Img
+        })
+      });
+      newEntries.push({
+        id: baseTs + i,
+        title,
+        date,
+        venueGroup,
+        venue,
+        musician,
+        client,
+        img: fileName
+      });
+    }
 
+    uploadStatus.textContent = "목록 반영 중...";
     const latest = await ghFetch("data.json");
-    const list = JSON.parse(base64ToUtf8(latest.content));
-    list.unshift({
-      id: Date.now(),
-      title,
-      date,
-      venueGroup,
-      venue,
-      musician,
-      client,
-      img: fileName
-    });
+    const list = [...newEntries, ...JSON.parse(base64ToUtf8(latest.content))];
 
     await ghFetch("data.json", {
       method: "PUT",
       body: JSON.stringify({
-        message: `Update data.json: ${title}`,
+        message: `Add ${newEntries.length} photos: ${title}`,
         content: utf8ToBase64(JSON.stringify(list, null, 2)),
         sha: latest.sha
       })
@@ -390,9 +414,9 @@ document.getElementById("uploadBtn").addEventListener("click", async () => {
     renderAdminList();
     document.getElementById("fTitle").value = "";
     fFile.value = "";
-    previewImg.style.display = "none";
-    resizedDataUrl = null;
-    uploadStatus.textContent = "완료! 약 30초 뒤 studioeui.github.io 에 반영됩니다.";
+    previewGrid.innerHTML = "";
+    resizedImages = [];
+    uploadStatus.textContent = `${newEntries.length}장 완료! 약 30초 뒤 studioeui.github.io 에 반영됩니다.`;
     uploadStatus.className = "status ok";
   } catch (err) {
     uploadStatus.textContent = "오류: " + err.message;
