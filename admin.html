@@ -143,7 +143,7 @@ input:focus, select:focus { border-color: rgba(255,255,255,0.45); }
 <body>
 <div class="wrap">
   <div class="head">
-    <h1>📸 포트폴리오 사진 관리</h1>
+    <h1>📸 포트폴리오 게시물 올리기</h1>
     <a class="back-btn" href="index.html">사이트 보기</a>
   </div>
 
@@ -158,9 +158,9 @@ input:focus, select:focus { border-color: rgba(255,255,255,0.45); }
   </section>
 
   <section class="card">
-    <h2>2. 새 공연 사진 한 번에 올리기 (여러 장 가능)</h2>
+    <h2>2. 새 공연 게시물 올리기 (사진 여러 장 = 1개 게시물)</h2>
     <div class="field">
-      <label for="fFile">사진 여러 장 선택 (자동 고화질 최적화)</label>
+      <label for="fFile">사진 여러 장 선택 (첫 번째 사진이 대표 썸네일)</label>
       <input id="fFile" type="file" accept="image/*" multiple style="padding-top:9px;">
     </div>
     <div class="preview-grid" id="previewGrid"></div>
@@ -199,15 +199,15 @@ input:focus, select:focus { border-color: rgba(255,255,255,0.45); }
 
     <div class="field">
       <label for="fDate">촬영 시기</label>
-      <input id="fDate" type="text" placeholder="예: 2025.12">
+      <input id="fDate" type="text" placeholder="예: 2026.12.">
     </div>
 
-    <button class="btn" id="uploadBtn">사이트에 바로 올리기</button>
+    <button class="btn" id="uploadBtn">게시물 1개로 바로 올리기</button>
     <div class="status" id="uploadStatus"></div>
   </section>
 
   <section class="card">
-    <h2>3. 현재 등록된 목록 (<span id="itemCount">0</span>)</h2>
+    <h2>3. 현재 등록된 게시물 (<span id="itemCount">0</span>)</h2>
     <div id="itemList">불러오는 중...</div>
   </section>
 </div>
@@ -288,7 +288,7 @@ fFile.addEventListener("change", async () => {
     imgEl.src = dataUrl;
     previewGrid.appendChild(imgEl);
   }
-  uploadStatus.textContent = `${resizedImages.length}장 준비 완료!`;
+  uploadStatus.textContent = `${resizedImages.length}장 준비 완료! (게시물 1개로 올라갑니다)`;
   uploadStatus.className = "status ok";
 });
 
@@ -341,15 +341,18 @@ function renderAdminList() {
   document.getElementById("musicianList").innerHTML = musicians.map(m => `<option value="${m}">`).join("");
   document.getElementById("clientList").innerHTML = clients.map(c => `<option value="${c}">`).join("");
 
-  document.getElementById("itemList").innerHTML = currentItems.map(item => `
-    <div class="item-row">
-      <div class="item-info">
-        <div class="item-t">${item.title} ${item.img ? "" : "(샘플)"}</div>
-        <div class="item-m">${item.venue || item.venueGroup} · ${item.musician} · ${item.client}</div>
+  document.getElementById("itemList").innerHTML = currentItems.map(item => {
+    const cnt = Array.isArray(item.imgs) ? item.imgs.length : (item.img ? 1 : 0);
+    return `
+      <div class="item-row">
+        <div class="item-info">
+          <div class="item-t">${item.title} (${cnt}장)</div>
+          <div class="item-m">${item.venue || item.venueGroup} · ${item.musician} · ${item.client}</div>
+        </div>
+        <button class="btn-del" data-del="${item.id}">삭제</button>
       </div>
-      <button class="btn-del" data-del="${item.id}">삭제</button>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 document.getElementById("uploadBtn").addEventListener("click", async () => {
@@ -360,7 +363,7 @@ document.getElementById("uploadBtn").addEventListener("click", async () => {
   const venue = fVenue.value.trim() || venueGroup;
   const musician = document.getElementById("fMusician").value.trim();
   const client = document.getElementById("fClient").value.trim();
-  const date = document.getElementById("fDate").value.trim() || "2025";
+  const date = document.getElementById("fDate").value.trim() || "2026";
 
   if (!resizedImages.length || !title || !musician || !client) {
     uploadStatus.textContent = "사진, 제목, 뮤지션, 클라이언트를 모두 입력해 주세요.";
@@ -372,7 +375,7 @@ document.getElementById("uploadBtn").addEventListener("click", async () => {
 
   try {
     const baseTs = Date.now();
-    const newEntries = [];
+    const uploadedPaths = [];
     for (let i = 0; i < resizedImages.length; i++) {
       uploadStatus.textContent = `사진 올리는 중... (${i + 1} / ${resizedImages.length})`;
       uploadStatus.className = "status";
@@ -381,30 +384,31 @@ document.getElementById("uploadBtn").addEventListener("click", async () => {
       await ghFetch(fileName, {
         method: "PUT",
         body: JSON.stringify({
-          message: `Add photo ${i + 1}/${resizedImages.length}: ${title}`,
+          message: `Add album photo ${i + 1}/${resizedImages.length}: ${title}`,
           content: base64Img
         })
       });
-      newEntries.push({
-        id: baseTs + i,
-        title,
-        date,
-        venueGroup,
-        venue,
-        musician,
-        client,
-        img: fileName
-      });
+      uploadedPaths.push(fileName);
     }
 
-    uploadStatus.textContent = "목록 반영 중...";
+    uploadStatus.textContent = "게시물 저장 중...";
     const latest = await ghFetch("data.json");
-    const list = [...newEntries, ...JSON.parse(base64ToUtf8(latest.content))];
+    const newPost = {
+      id: baseTs,
+      title,
+      date,
+      venueGroup,
+      venue,
+      musician,
+      client,
+      imgs: uploadedPaths
+    };
+    const list = [newPost, ...JSON.parse(base64ToUtf8(latest.content))];
 
     await ghFetch("data.json", {
       method: "PUT",
       body: JSON.stringify({
-        message: `Add ${newEntries.length} photos: ${title}`,
+        message: `Add album post (${uploadedPaths.length} photos): ${title}`,
         content: utf8ToBase64(JSON.stringify(list, null, 2)),
         sha: latest.sha
       })
@@ -416,7 +420,7 @@ document.getElementById("uploadBtn").addEventListener("click", async () => {
     fFile.value = "";
     previewGrid.innerHTML = "";
     resizedImages = [];
-    uploadStatus.textContent = `${newEntries.length}장 완료! 약 30초 뒤 studioeui.github.io 에 반영됩니다.`;
+    uploadStatus.textContent = `게시물 1개(${uploadedPaths.length}장) 완료! 약 30초 뒤 studioeui.github.io 에 반영됩니다.`;
     uploadStatus.className = "status ok";
   } catch (err) {
     uploadStatus.textContent = "오류: " + err.message;
@@ -437,7 +441,7 @@ document.getElementById("itemList").addEventListener("click", async e => {
     await ghFetch("data.json", {
       method: "PUT",
       body: JSON.stringify({
-        message: `Remove item ${id}`,
+        message: `Remove post ${id}`,
         content: utf8ToBase64(JSON.stringify(list, null, 2)),
         sha: latest.sha
       })
