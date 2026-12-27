@@ -8,15 +8,5 @@
     "musician": "노이즈가든",
     "client": "단독공연·기획사",
     "img": ""
-  },
-  {
-    "id": 3,
-    "title": "인디 밴드 단독 쇼케이스",
-    "date": "2025",
-    "venueGroup": "KT&G 상상마당",
-    "venue": "KT&G 상상마당",
-    "musician": "인디 밴드",
-    "client": "레이블·기획사",
-    "img": ""
   }
 ]
