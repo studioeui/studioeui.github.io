@@ -2,230 +2,294 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>스튜디오 으이 · STUDIO EUI | 공연 · 페스티벌 사진 포트폴리오</title>
 <style>
 :root {
-  --bg: #0D0E11;
-  --surface: #16181D;
-  --surface-2: #1E2128;
-  --border: rgba(255, 255, 255, 0.08);
+  --bg: #0E0E10;
+  --surface: #141417;
+  --surface-2: #1A1B1F;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
   --text: #F5F6F8;
   --muted: #9BA1AE;
+  --muted-2: #7B818D;
   --accent: #FFFFFF;
-  --accent-text: #0D0E11;
-  --glow: rgba(255, 196, 120, 0.14);
+  --accent-text: #0E0E10;
 }
 * { box-sizing: border-box; }
-html, body {
-  margin: 0;
-  padding: 0;
+html, body { margin: 0; padding: 0; }
+body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
   word-break: keep-all;
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
 }
 a { color: inherit; text-decoration: none; }
 
+/* ── 헤더: 한 줄 컴팩트, 겹침 없음 ── */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(13, 14, 17, 0.88);
+  background: rgba(14, 14, 16, 0.92);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
 .topbar-inner {
-  max-width: 1120px;
+  height: 54px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 13px 18px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 .brand {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
   min-width: 0;
+  flex-shrink: 0;
 }
 .brand-title {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
   white-space: nowrap;
-}
-.brand-sub {
-  font-size: 12px;
-  color: var(--muted);
 }
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-shrink: 0;
 }
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 35px;
-  padding: 0 13px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  letter-spacing: -0.01em;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
   color: var(--text);
-  cursor: pointer;
   white-space: nowrap;
-  transition: transform 0.15s ease, background 0.15s ease;
+  line-height: 1;
+  cursor: pointer;
 }
-.btn:hover { background: var(--surface-2); }
-.btn:active { transform: scale(0.97); }
 .btn-primary {
   background: var(--accent);
   color: var(--accent-text);
   border-color: var(--accent);
+  font-weight: 700;
 }
-.btn-primary:hover { background: #E5E7EB; }
 
+/* ── 히어로: 베스트 라이브 사진 한 장 + 한 줄 제목 ── */
 .hero {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 36px 18px 24px;
-  background: radial-gradient(ellipse 60% 50% at 50% 0%, var(--glow), transparent 70%);
+  position: relative;
+  width: calc(100% - 24px);
+  max-width: 696px;
+  margin: 12px auto 0;
+  height: 316px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0A0A0C;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+  flex-shrink: 0;
+}
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+  display: block;
+}
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 13, 0.10) 0%, rgba(10, 10, 13, 0.00) 30%, rgba(10, 10, 13, 0.55) 62%, rgba(10, 10, 13, 0.94) 100%),
+    linear-gradient(90deg, rgba(10, 10, 13, 0.34) 0%, rgba(10, 10, 13, 0.00) 55%);
+}
+.hero-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 18px 18px;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(14, 14, 16, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(6px);
+  border-radius: 999px;
+  padding: 4px 9px;
+  margin-bottom: 10px;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-eyebrow .live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #FF5A4E;
+  box-shadow: 0 0 8px rgba(255, 90, 78, 0.9);
+  flex-shrink: 0;
 }
 .hero h1 {
-  margin: 0 0 10px;
-  font-size: clamp(25px, 4vw, 38px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.22;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.28;
+  color: #FFFFFF;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
 }
 .hero p {
-  margin: 0;
-  max-width: 620px;
-  font-size: 14.5px;
-  line-height: 1.62;
-  color: var(--muted);
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.80);
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
+/* ── 필터 탭 ── */
 .controls {
-  max-width: 1120px;
+  width: 100%;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 0 18px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  padding: 14px 14px 0;
+  flex-shrink: 0;
 }
-.main-tabs {
+.tabs {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
 }
-.tab-btn {
+.tab {
   appearance: none;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 4px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  padding: 9px 14px;
-  border-radius: 12px;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 600;
-  cursor: pointer;
+  letter-spacing: -0.02em;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  cursor: pointer;
 }
-.tab-btn.active {
+.tab.active {
   background: var(--accent);
   color: var(--accent-text);
   border-color: var(--accent);
+  font-weight: 700;
 }
 .sub-filters {
-  display: flex;
-  gap: 8px;
+  display: none;
+  gap: 6px;
   flex-wrap: wrap;
+  margin-top: 10px;
 }
+.sub-filters.show { display: flex; }
 .chip {
   appearance: none;
   border: 1px solid var(--border);
   background: transparent;
   color: var(--muted);
-  padding: 6px 13px;
+  padding: 5px 11px;
   border-radius: 999px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 .chip.active {
   background: var(--surface-2);
   color: var(--text);
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: var(--border-strong);
 }
+.archive-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 2px 9px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--muted-2);
+}
+.archive-meta strong { color: var(--text); font-weight: 700; }
 
-.gallery-wrap {
-  max-width: 1120px;
+/* ── 3열 정사각 썸네일 그리드 ── */
+.gallery {
+  width: 100%;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 0 18px 64px;
+  padding: 0 14px;
+  flex-shrink: 0;
 }
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-@media (max-width: 560px) {
-  .grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 3px;
-  }
-  .tab-btn {
-    padding: 8px 11px;
-    font-size: 12.5px;
-  }
-  .brand-sub { display: none; }
-}
-@media (max-width: 350px) {
-  .main-tabs { gap: 5px; }
-  .tab-btn {
-    padding: 7px 8px;
-    font-size: 12px;
-  }
+  gap: 4px;
 }
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  position: relative;
+  aspect-ratio: 1 / 1;
   border-radius: 8px;
   overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
   cursor: pointer;
   transition: transform 0.18s ease, border-color 0.18s ease;
-  display: flex;
-  flex-direction: column;
-}
-@media (max-width: 560px) {
-  .card {
-    border-radius: 4px;
-    border: none;
-  }
 }
 .card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.22);
+  border-color: var(--border-strong);
 }
 .thumb {
-  aspect-ratio: 1 / 1;
-  background: linear-gradient(145deg, #1A1D24 0%, #101216 100%);
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 12px;
   text-align: center;
-  position: relative;
+  background: linear-gradient(145deg, #1A1D24 0%, #101216 100%);
   overflow: hidden;
 }
 .thumb.has-img { padding: 0; }
@@ -235,94 +299,83 @@ a { color: inherit; text-decoration: none; }
   object-fit: cover;
   display: block;
 }
+.card-body { display: none; }
 .count-badge {
   position: absolute;
   top: 7px;
   right: 7px;
-  background: rgba(13, 14, 17, 0.78);
+  background: rgba(14, 14, 16, 0.78);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 7px;
-  border-radius: 999px;
-}
-.placeholder-tag {
-  font-size: 11px;
-  color: var(--muted);
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px dashed rgba(255, 255, 255, 0.2);
-  margin-bottom: 8px;
-}
-.placeholder-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
-}
-.card-body {
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.card-body { display: none; }
-.card-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--muted);
-}
-.card-title {
-  font-size: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: #FFFFFF;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: -0.01em;
+  padding: 3px 7px;
+  border-radius: 999px;
+  line-height: 1.1;
+  white-space: nowrap;
 }
-.card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
-}
-.tag {
-  font-size: 11px;
+.placeholder-tag {
+  font-size: 10.5px;
   color: var(--muted);
-  background: var(--surface-2);
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  margin-bottom: 6px;
+}
+.placeholder-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 40px 12px;
+  text-align: center;
+  color: var(--muted-2);
+  font-size: 12.5px;
 }
 
+/* ── 푸터 ── */
 .footer {
+  margin-top: auto;
   border-top: 1px solid var(--border);
-  padding: 28px 18px 44px;
+  padding: 22px 16px 30px;
   text-align: center;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 12px;
+  line-height: 1.85;
+  letter-spacing: -0.01em;
 }
 .footer-badge {
   display: inline-block;
-  margin-bottom: 10px;
-  padding: 5px 13px;
+  margin-bottom: 9px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--border);
-  font-size: 12px;
-  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #E7E8EC;
+  white-space: nowrap;
 }
-.footer a { text-decoration: underline; }
+.footer strong { color: #E7E8EC; font-weight: 700; }
+.footer a { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(255, 255, 255, 0.28); color: #D5D7DD; }
 .footer-instagram { white-space: nowrap; }
 .admin-link {
   display: none;
   margin-top: 8px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: rgba(155, 161, 174, 0.55);
   text-decoration: none !important;
 }
 .admin-link.is-visible { display: inline-block; }
 
+/* ── 라이트박스 모달 ── */
 .modal {
   position: fixed;
   inset: 0;
@@ -426,35 +479,44 @@ a { color: inherit; text-decoration: none; }
 </style>
 </head>
 <body>
+
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-title">스튜디오 으이 · STUDIO EUI</div>
-      <div class="brand-sub">공연 · 페스티벌 · 아카이브 포토그래피</div>
+      <div class="brand-title">스튜디오 으이</div>
     </div>
-    <div class="top-actions">
+    <nav class="top-actions">
       <a class="btn" href="https://www.instagram.com/studio.eui/" target="_blank" rel="noopener">인스타그램</a>
       <a class="btn btn-primary" href="https://litt.ly/studioeui" target="_blank" rel="noopener">견적 · 예약</a>
-    </div>
+    </nav>
   </div>
 </header>
 
-<section class="hero">
-  <h1>무대의 온도와 순간의 기록</h1>
-  <p>단독 콘서트, 페스티벌, 라이브 클럽 및 문화예술 현장을 기록하는 스튜디오 으이입니다. 공연장별·뮤지션별·클라이언트별 아카이브를 확인해 보세요.</p>
+<section class="hero" id="hero">
+  <img class="hero-img" id="heroImg" src="" alt="">
+  <div class="hero-shade"></div>
+  <div class="hero-copy">
+    <div class="hero-eyebrow" id="heroEyebrow"><span class="live-dot"></span>FEATURED</div>
+    <h1>무대의 온도와 순간의 기록</h1>
+    <p>단독 콘서트 · 페스티벌 · 문화예술 아카이브</p>
+  </div>
 </section>
 
 <section class="controls">
-  <div class="main-tabs" id="mainTabs">
-    <button class="tab-btn active" data-cat="all">전체</button>
-    <button class="tab-btn" data-cat="venueGroup">공연장별</button>
-    <button class="tab-btn" data-cat="musician">뮤지션별</button>
-    <button class="tab-btn" data-cat="client">클라이언트별</button>
+  <div class="tabs" id="mainTabs">
+    <button class="tab active" data-cat="all">전체</button>
+    <button class="tab" data-cat="venueGroup">공연장별</button>
+    <button class="tab" data-cat="musician">뮤지션별</button>
+    <button class="tab" data-cat="client">클라이언트별</button>
   </div>
   <div class="sub-filters" id="subFilters"></div>
+  <div class="archive-meta">
+    <span id="metaCount"><strong>0</strong>개 앨범 · <strong>0</strong>장</span>
+    <span id="metaYears">—</span>
+  </div>
 </section>
 
-<main class="gallery-wrap">
+<main class="gallery">
   <div class="grid" id="galleryGrid"></div>
 </main>
 
@@ -488,15 +550,74 @@ a { color: inherit; text-decoration: none; }
 <script>
 const VENUE_ORDER = ["전체", "무신사 개러지", "KT&G 상상마당", "페스티벌·야외", "기타 라이브홀"];
 let ITEMS = [];
+let HERO = null;
 let currentCat = "all";
 let currentSub = "전체";
 let activeImages = [];
 let activeIndex = 0;
 
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
 function getItemImgs(item) {
   if (Array.isArray(item.imgs) && item.imgs.length) return item.imgs;
   if (item.img) return [item.img];
   return [];
+}
+
+/* ── 히어로 사진: data.hero 우선, 없으면 첫 앨범의 첫 사진으로 자동 대체 ── */
+function albumLabel(item) {
+  if (!item) return "";
+  const d = String(item.date || "").replace(/\.+\s*$/, "").trim();
+  const place = String(item.venue || item.venueGroup || "").trim();
+  return [d, place].filter(Boolean).join(" ");
+}
+
+function resolveHero() {
+  if (HERO && HERO.photo) {
+    let album = null;
+    for (const item of ITEMS) {
+      if (getItemImgs(item).includes(HERO.photo)) { album = item; break; }
+    }
+    const label = String(HERO.label || (album ? albumLabel(album) : "") || "").trim();
+    return { photo: HERO.photo, label, album };
+  }
+  const album = ITEMS.find(x => getItemImgs(x).length > 0);
+  if (!album) return null;
+  return { photo: getItemImgs(album)[0], label: albumLabel(album), album };
+}
+
+function renderHero() {
+  const heroEl = document.getElementById("hero");
+  const img = document.getElementById("heroImg");
+  const h = resolveHero();
+  if (!h) {
+    heroEl.style.display = "none";
+    return;
+  }
+  heroEl.style.display = "";
+  img.src = h.photo;
+  img.alt = h.album
+    ? `${h.album.title}${h.album.venue ? " — " + h.album.venue : ""}`
+    : (h.label || "메인 대표 사진");
+  document.getElementById("heroEyebrow").innerHTML =
+    `<span class="live-dot"></span>${h.label ? "FEATURED · " + esc(h.label) : "FEATURED"}`;
+
+  img.onerror = function () {
+    if (img.dataset.fallbackTried === "1") return;
+    const fb = ITEMS.find(x => getItemImgs(x).length > 0);
+    if (!fb) return;
+    const fbPhoto = getItemImgs(fb)[0];
+    if (fbPhoto === h.photo) return;
+    img.dataset.fallbackTried = "1";
+    img.src = fbPhoto;
+    img.alt = `${fb.title}${fb.venue ? " — " + fb.venue : ""}`;
+    document.getElementById("heroEyebrow").innerHTML =
+      `<span class="live-dot"></span>FEATURED · ${esc(albumLabel(fb))}`;
+  };
 }
 
 function getSubOptions(cat) {
@@ -509,21 +630,21 @@ function getSubOptions(cat) {
 }
 
 function renderFilters() {
-  document.querySelectorAll("#mainTabs .tab-btn").forEach(btn => {
+  document.querySelectorAll("#mainTabs .tab").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.cat === currentCat);
   });
   const subEl = document.getElementById("subFilters");
   if (currentCat === "all") {
     currentSub = "전체";
     subEl.innerHTML = "";
-    subEl.style.display = "none";
+    subEl.classList.remove("show");
     return;
   }
-  subEl.style.display = "flex";
+  subEl.classList.add("show");
   const subs = getSubOptions(currentCat);
   if (!subs.includes(currentSub)) currentSub = "전체";
   subEl.innerHTML = subs.map(s => `
-    <button class="chip ${s === currentSub ? "active" : ""}" data-sub="${s}">${s}</button>
+    <button class="chip ${s === currentSub ? "active" : ""}" data-sub="${esc(s)}">${esc(s)}</button>
   `).join("");
 }
 
@@ -552,6 +673,26 @@ function interleaveBalanced(list) {
   return [...ordered, ...noImg];
 }
 
+function parseYear(item) {
+  const m = String(item.date || "").match(/(?:19|20)\d{2}/g);
+  return m ? m.map(Number) : [];
+}
+
+function updateMeta(list) {
+  const count = list.length;
+  const photos = list.reduce((n, item) => n + getItemImgs(item).length, 0);
+  document.getElementById("metaCount").innerHTML =
+    `<strong>${count}</strong>개 앨범 · <strong>${photos}</strong>장`;
+  const years = [];
+  list.forEach(item => parseYear(item).forEach(y => years.push(y)));
+  let text = "—";
+  if (years.length) {
+    const mn = Math.min(...years), mx = Math.max(...years);
+    text = mn === mx ? String(mn) : `${mn} — ${mx}`;
+  }
+  document.getElementById("metaYears").textContent = text;
+}
+
 function renderGallery() {
   const base = (currentCat === "all" || currentSub === "전체")
     ? interleaveBalanced(ITEMS)
@@ -560,30 +701,29 @@ function renderGallery() {
     ? base
     : [...base.filter(x => getItemImgs(x).length > 0), ...base.filter(x => getItemImgs(x).length === 0)];
 
-  document.getElementById("galleryGrid").innerHTML = filtered.map(item => {
+  const grid = document.getElementById("galleryGrid");
+  grid.innerHTML = filtered.length ? filtered.map(item => {
     const imgs = getItemImgs(item);
     return `
-      <article class="card" data-id="${item.id}">
+      <article class="card" data-id="${esc(item.id)}">
         <div class="thumb ${imgs.length ? "has-img" : ""}">
           ${imgs.length
-            ? `<img src="${imgs[0]}" alt="${item.title}" loading="lazy">${imgs.length > 1 ? `<span class="count-badge">${imgs.length}장</span>` : ""}`
-            : `<div class="placeholder-tag">사진 추가 예정</div><div class="placeholder-title">${item.title}</div>`
+            ? `<img src="${esc(imgs[0])}" alt="${esc(item.title)}" loading="lazy">${imgs.length > 1 ? `<span class="count-badge">${imgs.length}장</span>` : ""}`
+            : `<div class="placeholder-tag">사진 추가 예정</div><div class="placeholder-title">${esc(item.title)}</div>`
           }
         </div>
         <div class="card-body">
           <div class="card-meta">
-            <span>${item.venue || item.venueGroup || ""}</span>
-            <span>${item.date || ""}</span>
+            <span>${esc(item.venue || item.venueGroup || "")}</span>
+            <span>${esc(item.date || "")}</span>
           </div>
-          <div class="card-title">${item.title}</div>
-          <div class="card-tags">
-            ${item.musician ? `<span class="tag">#${item.musician}</span>` : ""}
-            ${item.client ? `<span class="tag">#${item.client}</span>` : ""}
-          </div>
+          <div class="card-title">${esc(item.title)}</div>
         </div>
       </article>
     `;
-  }).join("");
+  }).join("") : `<div class="empty-state">등록된 앨범이 아직 없습니다.</div>`;
+
+  updateMeta(filtered);
 }
 
 function updateModalPhoto() {
@@ -644,12 +784,12 @@ document.getElementById("galleryGrid").addEventListener("click", e => {
   activeIndex = 0;
 
   document.getElementById("modalStrip").innerHTML = activeImages.map((src, idx) => `
-    <img src="${src}" data-idx="${idx}" alt="${item.title} ${idx + 1}">
+    <img src="${esc(src)}" data-idx="${idx}" alt="${esc(item.title)} ${idx + 1}">
   `).join("");
 
   document.getElementById("modalTitle").textContent = item.title;
   document.getElementById("modalSub").textContent =
-    `공연장: ${item.venue || item.venueGroup} · 뮤지션: ${item.musician} · 클라이언트: ${item.client} (${item.date})`;
+    `공연장: ${item.venue || item.venueGroup || ""} · 뮤지션: ${item.musician || ""} · 클라이언트: ${item.client || ""}${item.date ? " (" + item.date + ")" : ""}`;
 
   updateModalPhoto();
   document.getElementById("lightbox").classList.add("open");
@@ -684,11 +824,21 @@ document.getElementById("lightbox").addEventListener("click", e => {
 fetch("data.json?t=" + Date.now())
   .then(r => r.json())
   .then(data => {
-    ITEMS = Array.isArray(data) ? data : [];
+    if (Array.isArray(data)) {
+      ITEMS = data;
+      HERO = null;
+    } else {
+      ITEMS = Array.isArray(data.albums) ? data.albums : [];
+      HERO = (data.hero && data.hero.photo) ? data.hero : null;
+    }
+    renderHero();
     renderFilters();
     renderGallery();
   })
   .catch(() => {
+    ITEMS = [];
+    HERO = null;
+    renderHero();
     renderFilters();
     renderGallery();
   });

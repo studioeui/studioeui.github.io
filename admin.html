@@ -99,6 +99,7 @@ input:focus, select:focus { border-color: rgba(255,255,255,0.45); }
   font-weight: 600;
   cursor: pointer;
 }
+.btn-sub:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-del {
   height: 32px;
   padding: 0 10px;
@@ -126,18 +127,146 @@ input:focus, select:focus { border-color: rgba(255,255,255,0.45); }
 .status { font-size: 13px; line-height: 1.5; min-height: 20px; }
 .status.ok { color: var(--ok); }
 .status.err { color: #FCA5A5; }
-.item-row {
+
+/* ── 현재 히어로 ── */
+.hero-current {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.hero-current-img {
+  width: 92px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: #0B0C0E;
+}
+.hero-current-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hero-current-tag { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.hero-current-label { font-size: 13.5px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.hero-current-sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* ── 앨범 목록 + 사진 선택 ── */
+.album-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
 }
-.item-row:last-child { border-bottom: none; }
-.item-info { min-width: 0; }
-.item-t { font-size: 14px; font-weight: 600; }
-.item-m { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.album-row:last-child { border-bottom: none; }
+.album-details { flex: 1; min-width: 0; }
+.album-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  min-width: 0;
+}
+.album-summary::-webkit-details-marker { display: none; }
+.album-cover {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #0B0C0E;
+  flex-shrink: 0;
+}
+.album-cover.empty { border: 1px dashed var(--border); }
+.item-info { min-width: 0; flex: 1; }
+.item-t { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.item-m { font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.caret {
+  color: var(--muted);
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.album-details[open] .caret { transform: rotate(90deg); }
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 6px;
+  padding: 10px 0 4px;
+}
+.photo-pick {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #0B0C0E;
+  cursor: pointer;
+  opacity: 0.82;
+  transition: opacity 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+.photo-pick img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-pick:hover { opacity: 1; transform: scale(1.02); }
+.photo-pick.selected {
+  opacity: 1;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+.pick-flag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #0D0E11;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.photo-pick.selected .pick-flag::after { content: " · 선택"; }
+
+/* ── 선택한 사진 저장 바 ── */
+.hero-composer {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.composer-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.hero-selected {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.selected-thumb {
+  width: 92px;
+  height: 92px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  text-align: center;
+  padding: 4px;
+}
+.selected-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.selected-thumb.empty { border-style: dashed; }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hero-actions .btn { flex: 1 1 200px; }
 </style>
 </head>
 <body>
@@ -207,8 +336,31 @@ input:focus, select:focus { border-color: rgba(255,255,255,0.45); }
   </section>
 
   <section class="card">
-    <h2>3. 현재 등록된 게시물 (<span id="itemCount">0</span>)</h2>
+    <h2>3. 메인 대표 사진 (히어로)</h2>
+    <p class="hint">사이트 첫 화면 맨 위 큰 사진입니다. 별도로 지정하지 않으면 첫 번째 앨범의 첫 사진이 자동으로 나옵니다.</p>
+    <div class="hero-current" id="heroCurrent">불러오는 중...</div>
+  </section>
+
+  <section class="card">
+    <h2>4. 현재 등록된 게시물 (<span id="itemCount">0</span>)</h2>
+    <p class="hint">앨범을 눌러 펼친 뒤, 메인 대표 사진으로 쓸 사진 한 장을 선택하세요.</p>
     <div id="itemList">불러오는 중...</div>
+
+    <div class="hero-composer" id="heroComposer">
+      <div class="composer-title">★ 메인 대표 사진 지정</div>
+      <div class="hero-selected">
+        <div class="selected-thumb empty" id="selectedThumb">선택 없음</div>
+        <div class="field" style="flex:1;min-width:0;">
+          <label for="heroLabelInput">히어로 라벨 (FEATURED · 뒤에 표시)</label>
+          <input id="heroLabelInput" type="text" placeholder="예: 2026.12 무신사 개러지">
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn" id="setHeroBtn" disabled>★ 메인 대표 사진 지정</button>
+        <button class="btn-sub" id="resetHeroBtn">기본값(최신 자동)</button>
+      </div>
+      <div class="status" id="heroStatus"></div>
+    </div>
   </section>
 </div>
 
@@ -218,13 +370,60 @@ const REPO = "studioeui.github.io";
 const tokenInput = document.getElementById("tokenInput");
 const tokenStatus = document.getElementById("tokenStatus");
 const uploadStatus = document.getElementById("uploadStatus");
+const heroStatus = document.getElementById("heroStatus");
 const fVenueGroup = document.getElementById("fVenueGroup");
 const fVenue = document.getElementById("fVenue");
 const fFile = document.getElementById("fFile");
 const previewGrid = document.getElementById("previewGrid");
+const heroLabelInput = document.getElementById("heroLabelInput");
 
-let currentItems = [];
+let currentAlbums = [];
+let currentHero = null;   // { photo, label } or null
+let selectedPhoto = null; // photo path string
 let resizedImages = [];
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function getItemImgs(item) {
+  if (Array.isArray(item.imgs) && item.imgs.length) return item.imgs;
+  if (item.img) return [item.img];
+  return [];
+}
+
+function parseData(raw) {
+  if (Array.isArray(raw)) return { hero: null, albums: raw };
+  const obj = (raw && typeof raw === "object") ? raw : {};
+  const hero = (obj.hero && typeof obj.hero === "object" && obj.hero.photo)
+    ? { photo: obj.hero.photo, label: obj.hero.label || "" }
+    : null;
+  return { hero, albums: Array.isArray(obj.albums) ? obj.albums : [] };
+}
+
+function buildPayload(hero, albums) {
+  const out = {};
+  if (hero && hero.photo) out.hero = { photo: hero.photo, label: hero.label || "" };
+  out.albums = albums;
+  return out;
+}
+
+function deriveLabel(album) {
+  if (!album) return "";
+  const d = String(album.date || "").replace(/\.+\s*$/, "").trim();
+  const place = String(album.venue || album.venueGroup || "").trim();
+  return [d, place].filter(Boolean).join(" ");
+}
+
+function locatePhoto(photo) {
+  for (const album of currentAlbums) {
+    const idx = getItemImgs(album).indexOf(photo);
+    if (idx !== -1) return { album, index: idx };
+  }
+  return null;
+}
 
 const savedToken = localStorage.getItem("studioeui_gh_token") || "";
 if (savedToken) {
@@ -323,37 +522,254 @@ async function ghFetch(path, opts = {}) {
 }
 
 async function loadItems() {
+  let parsed;
   try {
     const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/data.json?t=${Date.now()}`);
     const json = await res.json();
-    currentItems = JSON.parse(base64ToUtf8(json.content));
+    parsed = parseData(JSON.parse(base64ToUtf8(json.content)));
   } catch {
     const res = await fetch("data.json?t=" + Date.now());
-    currentItems = await res.json();
+    parsed = parseData(await res.json());
   }
+  currentAlbums = parsed.albums;
+  currentHero = parsed.hero;
   renderAdminList();
 }
 
-function renderAdminList() {
-  document.getElementById("itemCount").textContent = currentItems.length;
-  const musicians = Array.from(new Set(currentItems.map(x => x.musician).filter(Boolean)));
-  const clients = Array.from(new Set(currentItems.map(x => x.client).filter(Boolean)));
-  document.getElementById("musicianList").innerHTML = musicians.map(m => `<option value="${m}">`).join("");
-  document.getElementById("clientList").innerHTML = clients.map(c => `<option value="${c}">`).join("");
+function renderHeroCurrent() {
+  const box = document.getElementById("heroCurrent");
+  if (currentHero && currentHero.photo) {
+    const found = locatePhoto(currentHero.photo);
+    const label = currentHero.label || deriveLabel(found && found.album);
+    box.innerHTML = `
+      <img class="hero-current-img" src="${esc(currentHero.photo)}" alt="">
+      <div class="hero-current-info">
+        <div class="hero-current-tag">지정된 메인 대표 사진</div>
+        <div class="hero-current-label">FEATURED · ${esc(label)}</div>
+        <div class="hero-current-sub">${esc(found ? found.album.title : currentHero.photo)}</div>
+      </div>
+    `;
+    return;
+  }
+  const fbAlbum = currentAlbums.find(a => getItemImgs(a).length > 0);
+  if (!fbAlbum) {
+    box.innerHTML = `
+      <div class="hero-current-info">
+        <div class="hero-current-tag">자동: 최신 앨범 첫 사진</div>
+        <div class="hero-current-sub">아직 등록된 사진이 없습니다.</div>
+      </div>
+    `;
+    return;
+  }
+  const fbPhoto = getItemImgs(fbAlbum)[0];
+  box.innerHTML = `
+    <img class="hero-current-img" src="${esc(fbPhoto)}" alt="">
+    <div class="hero-current-info">
+      <div class="hero-current-tag">자동: 최신 앨범 첫 사진</div>
+      <div class="hero-current-label">FEATURED · ${esc(deriveLabel(fbAlbum))}</div>
+      <div class="hero-current-sub">${esc(fbAlbum.title)}</div>
+    </div>
+  `;
+}
 
-  document.getElementById("itemList").innerHTML = currentItems.map(item => {
-    const cnt = Array.isArray(item.imgs) ? item.imgs.length : (item.img ? 1 : 0);
+function renderAlbumList() {
+  document.getElementById("itemCount").textContent = currentAlbums.length;
+  const musicians = Array.from(new Set(currentAlbums.map(x => x.musician).filter(Boolean)));
+  const clients = Array.from(new Set(currentAlbums.map(x => x.client).filter(Boolean)));
+  document.getElementById("musicianList").innerHTML = musicians.map(m => `<option value="${esc(m)}">`).join("");
+  document.getElementById("clientList").innerHTML = clients.map(c => `<option value="${esc(c)}">`).join("");
+
+  const listEl = document.getElementById("itemList");
+  if (!currentAlbums.length) {
+    listEl.innerHTML = `<p class="hint">등록된 게시물이 없습니다.</p>`;
+    return;
+  }
+  const heroPhoto = currentHero && currentHero.photo;
+  listEl.innerHTML = currentAlbums.map(item => {
+    const imgs = getItemImgs(item);
+    const cover = imgs[0];
+    const meta = [item.venue || item.venueGroup, item.musician, item.client, item.date].filter(Boolean).join(" · ");
     return `
-      <div class="item-row">
-        <div class="item-info">
-          <div class="item-t">${item.title} (${cnt}장)</div>
-          <div class="item-m">${item.venue || item.venueGroup} · ${item.musician} · ${item.client}</div>
-        </div>
-        <button class="btn-del" data-del="${item.id}">삭제</button>
+      <div class="album-row">
+        <details class="album-details">
+          <summary class="album-summary">
+            ${cover ? `<img class="album-cover" src="${esc(cover)}" alt="" loading="lazy">` : `<div class="album-cover empty"></div>`}
+            <div class="item-info">
+              <div class="item-t">${esc(item.title)} (${imgs.length}장)</div>
+              <div class="item-m">${esc(meta)}</div>
+            </div>
+            <span class="caret">▶</span>
+          </summary>
+          ${imgs.length
+            ? `<div class="photo-grid">
+                ${imgs.map((src, idx) => `
+                  <button type="button" class="photo-pick ${src === selectedPhoto ? "selected" : ""}" data-photo="${esc(src)}" aria-label="${esc(item.title)} ${idx + 1}번째 사진 선택">
+                    <img src="${esc(src)}" alt="" loading="lazy">
+                    ${src === heroPhoto ? `<span class="pick-flag">대표</span>` : ""}
+                  </button>`).join("")}
+              </div>`
+            : `<p class="hint" style="padding:8px 0 2px;">등록된 사진이 없습니다.</p>`}
+        </details>
+        <button class="btn-del" data-del="${esc(item.id)}">삭제</button>
       </div>
     `;
   }).join("");
 }
+
+function renderSelected() {
+  const thumb = document.getElementById("selectedThumb");
+  const setBtn = document.getElementById("setHeroBtn");
+  const resetBtn = document.getElementById("resetHeroBtn");
+  if (selectedPhoto) {
+    const found = locatePhoto(selectedPhoto);
+    thumb.className = "selected-thumb";
+    thumb.innerHTML = `<img src="${esc(selectedPhoto)}" alt="">`;
+    setBtn.disabled = false;
+    if (found) {
+      setBtn.title = `${found.album.title} ${found.index + 1}번째 사진`;
+    }
+  } else {
+    thumb.className = "selected-thumb empty";
+    thumb.textContent = "선택 없음";
+    setBtn.disabled = true;
+  }
+  resetBtn.disabled = !(currentHero && currentHero.photo);
+}
+
+function renderAdminList() {
+  renderHeroCurrent();
+  renderAlbumList();
+  if (selectedPhoto && !locatePhoto(selectedPhoto)) selectedPhoto = null;
+  renderSelected();
+}
+
+function selectPhoto(photo) {
+  if (!photo) return;
+  selectedPhoto = photo;
+  document.querySelectorAll(".photo-pick").forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.photo === photo);
+  });
+  const found = locatePhoto(photo);
+  let label = "";
+  if (currentHero && currentHero.photo === photo && currentHero.label) {
+    label = currentHero.label;
+  } else {
+    label = deriveLabel(found && found.album);
+  }
+  heroLabelInput.value = label;
+  heroStatus.textContent = "";
+  heroStatus.className = "status";
+  renderSelected();
+}
+
+document.getElementById("itemList").addEventListener("click", async e => {
+  const pick = e.target.closest("[data-photo]");
+  if (pick) {
+    selectPhoto(pick.dataset.photo);
+    return;
+  }
+  const delBtn = e.target.closest("[data-del]");
+  if (!delBtn) return;
+  const id = String(delBtn.dataset.del);
+  delBtn.disabled = true;
+  try {
+    const latest = await ghFetch("data.json");
+    const parsed = parseData(JSON.parse(base64ToUtf8(latest.content)));
+    const target = parsed.albums.find(x => String(x.id) === id);
+    const list = parsed.albums.filter(x => String(x.id) !== id);
+    let hero = parsed.hero;
+    let heroReset = false;
+    if (hero && target && getItemImgs(target).includes(hero.photo)) {
+      hero = null;
+      heroReset = true;
+    }
+    await ghFetch("data.json", {
+      method: "PUT",
+      body: JSON.stringify({
+        message: `Remove post ${id}${heroReset ? " (reset hero to auto)" : ""}`,
+        content: utf8ToBase64(JSON.stringify(buildPayload(hero, list), null, 2)),
+        sha: latest.sha
+      })
+    });
+    currentAlbums = list;
+    currentHero = hero;
+    selectedPhoto = null;
+    heroLabelInput.value = "";
+    renderAdminList();
+    heroStatus.textContent = heroReset
+      ? "삭제 완료! 이 사진이 메인 대표 사진이어서 자동(최신 앨범 첫 사진)으로 바뀝니다."
+      : "삭제 완료!";
+    heroStatus.className = "status ok";
+  } catch (err) {
+    uploadStatus.textContent = "삭제 오류: " + err.message;
+    uploadStatus.className = "status err";
+    delBtn.disabled = false;
+  }
+});
+
+document.getElementById("setHeroBtn").addEventListener("click", async () => {
+  if (!selectedPhoto) return;
+  const btn = document.getElementById("setHeroBtn");
+  const found = locatePhoto(selectedPhoto);
+  const label = heroLabelInput.value.trim() || deriveLabel(found && found.album);
+  btn.disabled = true;
+  heroStatus.textContent = "저장 중...";
+  heroStatus.className = "status";
+  try {
+    const latest = await ghFetch("data.json");
+    const parsed = parseData(JSON.parse(base64ToUtf8(latest.content)));
+    const hero = { photo: selectedPhoto, label };
+    await ghFetch("data.json", {
+      method: "PUT",
+      body: JSON.stringify({
+        message: `Set main hero photo: ${selectedPhoto}`,
+        content: utf8ToBase64(JSON.stringify(buildPayload(hero, parsed.albums), null, 2)),
+        sha: latest.sha
+      })
+    });
+    currentAlbums = parsed.albums;
+    currentHero = hero;
+    selectedPhoto = null;
+    heroLabelInput.value = "";
+    renderAdminList();
+    heroStatus.textContent = "메인 대표 사진으로 지정했어요! 약 30초 뒤 사이트에 반영됩니다.";
+    heroStatus.className = "status ok";
+  } catch (err) {
+    heroStatus.textContent = "오류: " + err.message;
+    heroStatus.className = "status err";
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("resetHeroBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("resetHeroBtn");
+  btn.disabled = true;
+  heroStatus.textContent = "저장 중...";
+  heroStatus.className = "status";
+  try {
+    const latest = await ghFetch("data.json");
+    const parsed = parseData(JSON.parse(base64ToUtf8(latest.content)));
+    await ghFetch("data.json", {
+      method: "PUT",
+      body: JSON.stringify({
+        message: "Reset main hero photo (auto: latest album first photo)",
+        content: utf8ToBase64(JSON.stringify(buildPayload(null, parsed.albums), null, 2)),
+        sha: latest.sha
+      })
+    });
+    currentAlbums = parsed.albums;
+    currentHero = null;
+    selectedPhoto = null;
+    heroLabelInput.value = "";
+    renderAdminList();
+    heroStatus.textContent = "기본값(최신 앨범 첫 사진 자동)으로 되돌렸어요! 약 30초 뒤 사이트에 반영됩니다.";
+    heroStatus.className = "status ok";
+  } catch (err) {
+    heroStatus.textContent = "오류: " + err.message;
+    heroStatus.className = "status err";
+    renderSelected();
+  }
+});
 
 document.getElementById("uploadBtn").addEventListener("click", async () => {
   const btn = document.getElementById("uploadBtn");
@@ -393,6 +809,7 @@ document.getElementById("uploadBtn").addEventListener("click", async () => {
 
     uploadStatus.textContent = "게시물 저장 중...";
     const latest = await ghFetch("data.json");
+    const parsed = parseData(JSON.parse(base64ToUtf8(latest.content)));
     const newPost = {
       id: baseTs,
       title,
@@ -403,18 +820,20 @@ document.getElementById("uploadBtn").addEventListener("click", async () => {
       client,
       imgs: uploadedPaths
     };
-    const list = [newPost, ...JSON.parse(base64ToUtf8(latest.content))];
+    const list = [newPost, ...parsed.albums];
 
     await ghFetch("data.json", {
       method: "PUT",
       body: JSON.stringify({
         message: `Add album post (${uploadedPaths.length} photos): ${title}`,
-        content: utf8ToBase64(JSON.stringify(list, null, 2)),
+        content: utf8ToBase64(JSON.stringify(buildPayload(parsed.hero, list), null, 2)),
         sha: latest.sha
       })
     });
 
-    currentItems = list;
+    currentAlbums = list;
+    currentHero = parsed.hero;
+    selectedPhoto = null;
     renderAdminList();
     document.getElementById("fTitle").value = "";
     fFile.value = "";
@@ -427,31 +846,6 @@ document.getElementById("uploadBtn").addEventListener("click", async () => {
     uploadStatus.className = "status err";
   } finally {
     btn.disabled = false;
-  }
-});
-
-document.getElementById("itemList").addEventListener("click", async e => {
-  const delBtn = e.target.closest("[data-del]");
-  if (!delBtn) return;
-  const id = String(delBtn.dataset.del);
-  delBtn.disabled = true;
-  try {
-    const latest = await ghFetch("data.json");
-    const list = JSON.parse(base64ToUtf8(latest.content)).filter(x => String(x.id) !== id);
-    await ghFetch("data.json", {
-      method: "PUT",
-      body: JSON.stringify({
-        message: `Remove post ${id}`,
-        content: utf8ToBase64(JSON.stringify(list, null, 2)),
-        sha: latest.sha
-      })
-    });
-    currentItems = list;
-    renderAdminList();
-  } catch (err) {
-    uploadStatus.textContent = "삭제 오류: " + err.message;
-    uploadStatus.className = "status err";
-    delBtn.disabled = false;
   }
 });
 
